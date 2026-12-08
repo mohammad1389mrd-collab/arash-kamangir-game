@@ -731,22 +731,55 @@ button:not(:disabled):active{filter:brightness(1.05);transform:translateY(2px) s
 const g3Family=[{word:"محکم",answers:["استحکام","تحکیم"]},{word:"دانش",answers:["دانشمند","دانش‌آموز"]},{word:"آموزش",answers:["آموزگار","آموختن"]},{word:"علم",answers:["عالم","معلوم"]},{word:"حفظ",answers:["حافظ","محفوظ"]},{word:"نظر",answers:["ناظر","منظور"]},{word:"حکم",answers:["حاکم","احکام"]},{word:"صبر",answers:["صبور","صابر"]}];
 const g3Opp=[{word:"محکم",answer:"سست"},{word:"روشن",answer:"تاریک"},{word:"بلند",answer:"کوتاه"},{word:"آغاز",answer:"پایان"},{word:"پیروزی",answer:"شکست"},{word:"آرام",answer:"ناآرام"},{word:"دور",answer:"نزدیک"},{word:"شاد",answer:"غمگین"},{word:"توانا",answer:"ناتوان"},{word:"زیبا",answer:"زشت"}];
 const g3Norm=s=>String(s||'').normalize('NFC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ً-ٟـ]/g,'').replace(/[‌‍﻿\s]/g,'');
-let g3Mode='family',g3Data=[],g3Index=0,g3Score=0,g3Right=0,g3Wrong=0,g3Time=40,g3Timer=null,g3Locked=false,g3SoundOn=true,g3Answers=[],g3ActiveAnswer=0,g3Pool=[],g3Used=[],g3Drawing=false,g3LastHit=-1;
+let g3Mode='family',g3Data=[],g3Index=0,g3Score=0,g3Right=0,g3Wrong=0,g3Time=40,g3Timer=null,g3Locked=false,g3SoundOn=true,g3Answers=[],g3ActiveAnswer=0,g3Pool=[],g3Used=[],g3Solved=[],g3Drawing=false,g3LastHit=-1;
 function g3Beep(ok=true){if(!g3SoundOn)return;try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?820:240;g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.stop(c.currentTime+.12);o.onended=()=>c.close()}catch(e){}}
 function g3Stop(){if(g3Timer){clearInterval(g3Timer);g3Timer=null}}
 function g3Start(mode){g3Stop();g3Mode=mode;g3Data=(mode==='family'?g3Family:g3Opp).slice().sort(()=>Math.random()-.5);g3Index=0;g3Score=0;g3Right=0;g3Wrong=0;$('game3Menu').classList.add('hidden');$('game3Finish').classList.add('hidden');$('game3').classList.remove('hidden');g3Show()}
-function g3Show(){g3Locked=false;g3Time=40;g3Answers=[];g3ActiveAnswer=0;const q=g3Data[g3Index];const targets=g3Mode==='family'?q.answers:[q.answer];$('g3Mode').textContent=g3Mode==='family'?'خانواده واژه‌ها':'دوئل واژه‌ها';$('g3Stage').textContent=`مرحله ${fa(g3Index+1)} از ${fa(g3Data.length)}`;$('g3Score').textContent=fa(g3Score);$('g3Prompt').textContent=q.word;$('g3Instruction').textContent=g3Mode==='family'?'هم‌خانواده‌های واژه را در کادرهای جداگانه بساز:':'مخالف این واژه را با انتخاب حروف بساز:';$('g3Feedback').textContent='حروف را انتخاب کن و سپس پاسخ را بررسی کن.';$('g3Feedback').className='feedback';$('g3Answers').innerHTML='';targets.forEach((t,i)=>{const row=document.createElement('div');row.className='g3-answer-row';const label=document.createElement('strong');label.textContent=g3Mode==='family'?`هم‌خانواده ${['اول','دوم','سوم'][i]||fa(i+1)}`:'پاسخ مخالف';const slots=document.createElement('div');slots.className='g3-slots';slots.id='g3Slots'+i;Array.from(g3Norm(t)).forEach((ch,j)=>{const s=document.createElement('span');s.className='g3-slot';s.dataset.pos=j;s.textContent='';slots.appendChild(s)});row.append(label,slots);$('g3Answers').appendChild(row)});
- const all=targets.map(g3Norm).join('');const chars=Array.from(all);const need=chars.length;let extras=Array.from('ابپتجچحخدذرزژسشصضطظعغفقکگلمنوهیآ');extras=extras.filter(c=>!chars.includes(c)).sort(()=>Math.random()-.5);let extraCount=g3Mode==='opposite'?(Array.from(g3Norm(targets[0])).length<=3?5-need:need<=5?1:2):0;g3Pool=chars.concat(extras.slice(0,Math.max(0,extraCount)));g3Pool.sort(()=>Math.random()-.5);g3Used=g3Pool.map(()=>false);g3RenderTray();const pct=Math.round(g3Index/g3Data.length*100);$('g3Bar').style.width=pct+'%';$('g3Progress').textContent=fa(pct)+'٪';g3UpdateTime();g3Timer=setInterval(()=>{if(g3Locked)return;g3Time--;g3UpdateTime();g3SaveResume();if(g3Time<=0)g3Resolve(false,true)},1000);g3SaveResume()}
+function g3Show(){g3Locked=false;g3Time=40;g3Answers=[];g3ActiveAnswer=0;g3Solved=[];const q=g3Data[g3Index];const targets=g3Mode==='family'?q.answers:[q.answer];$('g3Mode').textContent=g3Mode==='family'?'خانواده واژه‌ها':'دوئل واژه‌ها';$('g3Stage').textContent=`مرحله ${fa(g3Index+1)} از ${fa(g3Data.length)}`;$('g3Score').textContent=fa(g3Score);$('g3Prompt').textContent=q.word;$('g3Instruction').textContent=g3Mode==='family'?'هم‌خانواده‌های واژه را در کادرهای جداگانه بساز:':'مخالف این واژه را با انتخاب حروف بساز:';$('g3Feedback').textContent='حروف را انتخاب کن و سپس پاسخ را بررسی کن.';$('g3Feedback').className='feedback';$('g3Answers').innerHTML='';targets.forEach((t,i)=>{const row=document.createElement('div');row.className='g3-answer-row';const label=document.createElement('strong');label.textContent=g3Mode==='family'?`هم‌خانواده ${['اول','دوم','سوم'][i]||fa(i+1)}`:'پاسخ مخالف';const slots=document.createElement('div');slots.className='g3-slots';slots.id='g3Slots'+i;Array.from(g3Norm(t)).forEach((ch,j)=>{const s=document.createElement('span');s.className='g3-slot';s.dataset.pos=j;s.textContent='';slots.appendChild(s)});row.append(label,slots);$('g3Answers').appendChild(row)});
+ // Family tray: include only the maximum count of each letter needed by any one answer,
+ // so letters shared by answers are not duplicated; the tray can be reused for the next answer.
+ let chars=[];
+ if(g3Mode==='family'){
+   const maxCounts=new Map();
+   targets.forEach(t=>{const counts=new Map();Array.from(g3Norm(t)).forEach(ch=>counts.set(ch,(counts.get(ch)||0)+1));counts.forEach((n,ch)=>maxCounts.set(ch,Math.max(maxCounts.get(ch)||0,n)))});
+   maxCounts.forEach((n,ch)=>{for(let k=0;k<n;k++)chars.push(ch)});
+ }else chars=Array.from(g3Norm(targets[0]));
+ const answerLength=Array.from(g3Norm(targets[0])).length;
+ let extras=Array.from('ابپتجچحخدذرزژسشصضطظعغفقکگلمنوهیآ').filter(c=>!chars.includes(c));
+ shuffleArray(extras);
+ const extraCount=g3Mode==='opposite'?(answerLength<=3?Math.max(0,5-answerLength):answerLength<=5?1:2):0;
+ g3Pool=chars.concat(extras.slice(0,extraCount));shuffleArray(g3Pool);g3Used=g3Pool.map(()=>false);g3Solved=targets.map(()=>false);g3RenderTray();const pct=Math.round(g3Index/g3Data.length*100);$('g3Bar').style.width=pct+'%';$('g3Progress').textContent=fa(pct)+'٪';g3UpdateTime();g3Timer=setInterval(()=>{if(g3Locked)return;g3Time--;g3UpdateTime();g3SaveResume();if(g3Time<=0)g3Resolve(false,true)},1000);g3SaveResume()}
 function g3UpdateTime(){$('g3Timer').textContent=`۰۰:${fa(g3Time).padStart(2,'۰')}`;$('g3Timer').classList.toggle('urgent',g3Time<=5)}
-function g3Choose(i){if(g3Locked||i<0||i>=g3Pool.length||g3Used[i])return;const q=g3Data[g3Index],targets=g3Mode==='family'?q.answers:[q.answer];let targetIdx=g3ActiveAnswer;while(targetIdx<targets.length&&(g3Answers[targetIdx]||[]).length>=Array.from(g3Norm(targets[targetIdx])).length)targetIdx++;if(targetIdx>=targets.length){targetIdx=targets.findIndex((t,j)=>(g3Answers[j]||[]).length<Array.from(g3Norm(t)).length);if(targetIdx<0)return}if(targetIdx!==g3ActiveAnswer){g3ActiveAnswer=targetIdx;$('g3LetterPath').setAttribute('points','')}g3Answers[targetIdx]=g3Answers[targetIdx]||[];g3Answers[targetIdx].push({ch:g3Pool[i],i});g3Used[i]=true;g3RenderTray();g3RenderSlots();g3SaveResume();g3Beep(true)}
+function g3Choose(i){
+ if(g3Locked||i<0||i>=g3Pool.length||g3Used[i])return;
+ const q=g3Data[g3Index],targets=g3Mode==='family'?q.answers:[q.answer];
+ while(g3ActiveAnswer<targets.length&&g3Solved[g3ActiveAnswer])g3ActiveAnswer++;
+ if(g3ActiveAnswer>=targets.length)return;
+ const targetIdx=g3ActiveAnswer;g3Answers[targetIdx]=g3Answers[targetIdx]||[];
+ g3Answers[targetIdx].push({ch:g3Pool[i],i});g3Used[i]=true;g3RenderTray();g3RenderSlots();g3SaveResume();g3Beep(true);
+ const typed=g3Norm(g3Answers[targetIdx].map(x=>x.ch).join('')),target=g3Norm(targets[targetIdx]);
+ if(Array.from(typed).length===Array.from(target).length){
+   if(typed===target){
+     g3Solved[targetIdx]=true;const slots=$('g3Slots'+targetIdx);if(slots){slots.classList.add('g3-good');Array.from(slots.children).forEach(el=>el.classList.add('g3-good'))}
+     $('g3Feedback').textContent=`آفرین ${studentCallName} جان! این پاسخ درست است 🌟`;$('g3Feedback').className='feedback good';g3Beep(true);
+     // Reuse the same tray for the next answer without duplicating shared letters.
+     g3Used=g3Pool.map(()=>false);g3ActiveAnswer=targets.findIndex((t,j)=>!g3Solved[j]);
+     if(g3ActiveAnswer<0){g3Resolve(true);return}
+     g3Answers[g3ActiveAnswer]=[];$('g3LetterPath').setAttribute('points','');g3RenderTray();g3RenderSlots();g3SaveResume();
+   }else{
+     $('g3Feedback').textContent='این کلمه درست نیست؛ دوباره تلاش کن.';$('g3Feedback').className='feedback bad';g3Beep(false);g3Used=g3Pool.map(()=>true);$('g3LetterPath').setAttribute('points','');g3RenderTray();
+     setTimeout(()=>{if(g3Locked)return;g3Answers[targetIdx]=[];g3Used=g3Pool.map(()=>false);$('g3LetterPath').setAttribute('points','');g3RenderTray();g3RenderSlots();g3SaveResume()},500);
+   }
+ }
+}
 function g3TrayGeometry(){const n=Math.max(1,g3Pool.length);const tile=n<=7?56:n<=10?50:n<=13?44:n<=16?40:n<=19?36:32;const rad=Math.max(72,Math.min(124,(n*(tile+5))/(2*Math.PI)));return {n,tile,rad,c:165}}
 function g3RenderTray(){const board=$('g3Tray');board.querySelectorAll('.letter-tile').forEach(x=>x.remove());const svg=$('g3LetterSvg');svg.setAttribute('viewBox','0 0 330 330');svg.setAttribute('preserveAspectRatio','none');const {n,tile,rad,c}=g3TrayGeometry();g3Pool.forEach((ch,i)=>{const angle=(i/n)*Math.PI*2-Math.PI/2,x=c+rad*Math.cos(angle),y=c+rad*Math.sin(angle);const b=document.createElement('button');b.type='button';b.className='letter-tile';b.textContent=ch;b.dataset.index=String(i);b.setAttribute('aria-label','حرف '+ch);b.style.left=(x/330*100)+'%';b.style.top=(y/330*100)+'%';b.style.width=tile+'px';b.style.height=tile+'px';b.style.fontSize=(tile>=48?'2rem':tile>=40?'1.65rem':tile>=36?'1.45rem':'1.25rem');if(g3Used[i])b.classList.add('selected');b.disabled=!!g3Used[i]||g3Locked;b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g3Choose(i)}});board.appendChild(b)});g3DrawTrayPath()}
 function g3TrayHit(e){const r=$('g3Tray').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*330,y=(e.clientY-r.top)/r.height*330,{n,tile,rad,c}=g3TrayGeometry();for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2,tx=c+rad*Math.cos(a),ty=c+rad*Math.sin(a),hit=tile*.52+5;if((x-tx)**2+(y-ty)**2<hit**2)return i}return -1}
 function g3DrawTrayPath(){const q=g3Data[g3Index];if(!q)return;const targets=g3Mode==='family'?q.answers:[q.answer],arr=g3Answers[g3ActiveAnswer]||[],{n,rad,c}=g3TrayGeometry(),pts=arr.map(x=>{const a=x.i/n*Math.PI*2-Math.PI/2;return `${c+rad*Math.cos(a)},${c+rad*Math.sin(a)}`});$('g3LetterPath').setAttribute('points',pts.join(' '))}
-const g3Tray=$('g3Tray');g3Tray.addEventListener('pointerdown',e=>{if(g3Locked)return;const i=g3TrayHit(e);if(i<0)return;e.preventDefault();g3Drawing=true;g3LastHit=i;g3Tray.setPointerCapture(e.pointerId);g3Choose(i)});g3Tray.addEventListener('pointermove',e=>{if(!g3Drawing||g3Locked)return;const i=g3TrayHit(e);if(i>=0&&i!==g3LastHit){g3LastHit=i;g3Choose(i)}});function g3EndDraw(){g3Drawing=false;g3LastHit=-1}g3Tray.addEventListener('pointerup',g3EndDraw);g3Tray.addEventListener('pointercancel',g3EndDraw);
+const g3Tray=$('g3Tray');g3Tray.addEventListener('pointerdown',e=>{if(g3Locked)return;const i=g3TrayHit(e);if(i<0)return;e.preventDefault();g3Drawing=true;g3LastHit=i;g3Tray.setPointerCapture(e.pointerId);g3Choose(i)});g3Tray.addEventListener('pointermove',e=>{if(!g3Drawing||g3Locked)return;const i=g3TrayHit(e);if(i>=0&&i!==g3LastHit){g3LastHit=i;g3Choose(i)}});function g3EndDraw(){g3Drawing=false;g3LastHit=-1;$('g3LetterPath').setAttribute('points','')}g3Tray.addEventListener('pointerup',g3EndDraw);g3Tray.addEventListener('pointercancel',g3EndDraw);
 function g3RenderSlots(){const q=g3Data[g3Index],targets=g3Mode==='family'?q.answers:[q.answer];targets.forEach((t,i)=>{const slots=$('g3Slots'+i);Array.from(slots.children).forEach((el,j)=>el.textContent=g3Answers[i]?.[j]?.ch||'')})}
 function g3Undo(){for(let j=(g3Mode==='family'?g3Data[g3Index].answers.length:1)-1;j>=0;j--){if(g3Answers[j]?.length){const x=g3Answers[j].pop();g3Used[x.i]=false;g3ActiveAnswer=j;g3RenderTray();g3RenderSlots();g3SaveResume();return}}}
-function g3Resolve(correct,timeout=false,skip=false){if(g3Locked)return;const q=g3Data[g3Index],targets=g3Mode==='family'?q.answers:[q.answer];g3Locked=true;g3Stop();let results=targets.map((t,i)=>g3Norm((g3Answers[i]||[]).map(x=>x.ch).join(''))===g3Norm(t));if(!correct&&!timeout&&!skip){}const count=results.filter(Boolean).length;if(count===targets.length&&!skip&&!timeout){g3Right++;g3Score+=5;$('g3Feedback').textContent=`آفرین ${studentCallName} جان! همه پاسخ‌ها درست‌اند 🌟`;$('g3Feedback').className='feedback good';$('game3').classList.add('g3-good');g3Beep(true)}else if(count>0&&!skip&&!timeout){g3Right+=count;g3Wrong+=targets.length-count;g3Score+=count*5;$('g3Feedback').textContent=`آفرین ${studentCallName} جان! ${fa(count)} پاسخ درست بود؛ پاسخ درست در کادرهای سبز مشخص است.`;$('g3Feedback').className='feedback good';g3Beep(true)}else{if(!skip)g3Wrong+=targets.length;$('g3Feedback').textContent=timeout?'زمان تمام شد. پاسخ درست را ببین و یاد بگیر.':skip?'از این مرحله گذشتی؛ پاسخ‌ها را مرور کن.':'پاسخ درست را در کادرها ببین.';$('g3Feedback').className='feedback bad';g3Beep(false)}
+function g3Resolve(correct,timeout=false,skip=false){if(g3Locked)return;const q=g3Data[g3Index],targets=g3Mode==='family'?q.answers:[q.answer];g3Locked=true;g3Stop();let results=targets.map((t,i)=>!!g3Solved[i]||g3Norm((g3Answers[i]||[]).map(x=>x.ch).join(''))===g3Norm(t));if(!correct&&!timeout&&!skip){}const count=results.filter(Boolean).length;if(count===targets.length&&!skip&&!timeout){g3Right+=count;g3Score+=count*5;$('g3Feedback').textContent=`آفرین ${studentCallName} جان! همه پاسخ‌ها درست‌اند 🌟`;$('g3Feedback').className='feedback good';$('game3').classList.add('g3-good');g3Beep(true)}else if(count>0&&!skip&&!timeout){g3Right+=count;g3Wrong+=targets.length-count;g3Score+=count*5;$('g3Feedback').textContent=`آفرین ${studentCallName} جان! ${fa(count)} پاسخ درست بود؛ پاسخ درست در کادرهای سبز مشخص است.`;$('g3Feedback').className='feedback good';g3Beep(true)}else{if(!skip)g3Wrong+=targets.length;$('g3Feedback').textContent=timeout?'زمان تمام شد. پاسخ درست را ببین و یاد بگیر.':skip?'از این مرحله گذشتی؛ پاسخ‌ها را مرور کن.':'پاسخ درست را در کادرها ببین.';$('g3Feedback').className='feedback bad';g3Beep(false)}
  targets.forEach((t,i)=>{const slots=$('g3Slots'+i);slots.innerHTML='';Array.from(g3Norm(t)).forEach((ch,j)=>{const s=document.createElement('span');s.className='g3-slot '+(results[i]?'g3-good':'g3-bad');s.textContent=ch;slots.appendChild(s)})});$('g3Score').textContent=fa(g3Score);$('g3Tray').querySelectorAll('button').forEach(b=>b.disabled=true);g3SaveResume();setTimeout(g3Next,(count===0||skip||timeout)?6000:1800)}
 function g3Next(){ $('game3').classList.remove('g3-good');g3Index++;if(g3Index>=g3Data.length){g3Finish();return}g3Show() }
 function g3SaveResume(){try{localStorage.setItem('arashResumeV1',JSON.stringify({student:activeStudentKey,name:studentCallName,game:'game3-'+g3Mode,data:g3Data,stage:g3Index,score:g3Score,right:g3Right,wrong:g3Wrong,candy:0,time:g3Time,mode:g3Mode,answers:g3Answers,pool:g3Pool,updatedAt:Date.now()}))}catch(e){}}
@@ -781,21 +814,18 @@ $('openGame3').addEventListener('click',()=>{$('portal').classList.add('hidden')
 })();
 (function(){
  let taps=0,last=0;
- document.addEventListener("click",e=>{
-   if(!$("studentGate")||$("studentGate").classList.contains("hidden"))return;
-   const gate=$("studentGate");
-   if(gate.contains(e.target))return;
-   const now=Date.now();
-   if(now-last>1800)taps=0;
-   last=now;taps++;
-   if(taps>=5){
-     taps=0;
-     const code=prompt("رمز ورود معلم را وارد کنید:");
-     if(code==="123") location.href="admin.html";
-     else if(code!==null) alert("رمز واردشده صحیح نیست.");
-   }
+ const visible=id=>{const el=$(id);return !!el&&!el.classList.contains('hidden')};
+ document.addEventListener('click',e=>{
+   const onLogin=visible('studentGate');
+   const onGame=['portal','gameOneView','game','game2Intro','game2','game2Finish','game3Menu','game3','game3Finish'].some(visible);
+   if(!onLogin&&!onGame)return;
+   // Only count deliberate taps on empty space, never buttons, answer tiles, or controls.
+   if(e.target.closest('button,a,input,select,textarea,label,.letter-board,.g3-answer-row,.g3-slots,.word,.pill,.progress'))return;
+   if(onLogin&&$('studentGate').contains(e.target))return;
+   const now=Date.now();if(now-last>3500)taps=0;last=now;taps++;
+   if(taps>=5){taps=0;const code=prompt('رمز ورود معلم را وارد کنید:');if(code==='123')location.href='admin.html';else if(code!==null)alert('رمز واردشده صحیح نیست.');}
  });
-})();
+})();;
 </script>
 
 </body>
