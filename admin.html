@@ -16,6 +16,7 @@ input{background:#fff;min-width:220px}
 .detail{display:none;margin-top:12px;background:#f8f3ff;border-radius:14px;padding:12px;line-height:2}.detail.open{display:block}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.danger{background:#ffe5e8;color:#9c3448}.back{display:inline-block;margin-bottom:12px;text-decoration:none;color:#68418a;font-weight:bold}
 @media(max-width:600px){body{padding:10px}.head,.card{padding:15px}}
+.snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50;contain:strict}.snowflake{position:absolute;top:-12px;color:#fff;opacity:.8;animation:snowfall linear infinite}@keyframes snowfall{to{transform:translate3d(15px,110vh,0) rotate(220deg)}}
 </style></head>
 <body><main class="wrap">
 <a class="back" href="index.html">← بازگشت به بازی</a>
@@ -23,7 +24,8 @@ input{background:#fff;min-width:220px}
 <div class="toolbar"><input id="search" placeholder="جست‌وجوی نام دانش‌آموز"><button id="refresh">به‌روزرسانی</button><button id="export">دریافت نسخه پشتیبان اطلاعات</button><label><button type="button" onclick="document.getElementById('importFile').click()">بازیابی اطلاعات</button><input id="importFile" type="file" accept="application/json" hidden></label></div>
 </header>
 <section class="card"><div id="summary" class="muted"></div></section>
-<section class="card"><div class="table-wrap"><table><thead><tr><th>ردیف</th><th>نام دانش‌آموز</th><th>نوع</th><th>شکارچی حروف</th><th>معمار واژه‌ها</th><th>آخرین فعالیت</th><th>جزئیات</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden>هنوز نتیجه‌ای ثبت نشده است.</div></section>
+<section class="card"><div class="table-wrap"><table><thead><tr><th>ردیف</th><th>نام دانش‌آموز</th><th>نوع</th><th>شکارچی حروف</th><th>معمار واژه‌ها</th><th>کارگاه واژه‌گنج</th><th>آخرین فعالیت</th><th>جزئیات</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden>هنوز نتیجه‌ای ثبت نشده است.</div></section>
+<section class="card"><h2>جدول افتخار کلاس</h2><p class="muted">روش رتبه‌بندی: مجموع گردو، سپس پاسخ درست، تعداد بازی‌های ثبت‌شده و میانگین درصد پیشرفت.</p><div class="table-wrap"><table style="min-width:760px"><thead><tr><th>رتبه</th><th>نام</th><th>لقب</th><th>بازی‌ها</th><th>گردو</th><th>درست</th><th>غلط</th><th>پیشرفت میانگین</th></tr></thead><tbody id="honorRows"></tbody></table></div></section>
 </main>
 <script>
 const KEY="arashClassroomProgress_v1";
@@ -37,14 +39,16 @@ function render(){
  const data=load(),all=[...roster.map(([f,l],i)=>{const key="class:"+`${f} ${l}`.replace(/\s+/g," ").toLowerCase();return {key,name:f+" "+l,type:"کلاس",index:i+1,...(data.students[key]||{})}}),...Object.values(data.misc||{})];
  const q=document.getElementById("search").value.trim().toLowerCase();
  const filtered=all.filter(s=>s.name.toLowerCase().includes(q));
+ const ranked=all.map(s=>{const games=Object.values(s.games||{});return {...s,score:games.reduce((n,g)=>n+(g.score||0),0),right:games.reduce((n,g)=>n+(g.right||0),0),wrong:games.reduce((n,g)=>n+(g.wrong||0),0),played:games.length,progress:games.length?Math.round(games.reduce((n,g)=>n+(g.percent||0),0)/games.length):0}}).sort((a,b)=>b.score-a.score||b.right-a.right||b.played-a.played||b.progress-a.progress);
+ const rankEl=document.getElementById("honorRows");if(rankEl){rankEl.innerHTML="";ranked.forEach((s,i)=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${fa(i+1)}</td><td>${s.name}</td><td>${["فرمانده واژه‌ها","کماندار تیزبین","نگهبان دانایی","پژوهشگر واژه‌ها","قهرمان پرتلاش"][i]||"قهرمان واژه‌گنج"}</td><td>${fa(s.played)}</td><td>${fa(s.score)}</td><td>${fa(s.right)}</td><td>${fa(s.wrong)}</td><td>${fa(s.progress)}٪</td></tr>`;rankEl.appendChild(tr)})}
  document.getElementById("summary").textContent=`تعداد دانش‌آموزان کلاس: ${fa(roster.length)} · افراد متفرقه ثبت‌شده: ${fa(Object.keys(data.misc||{}).length)} · نتایج ذخیره‌شده روی این مرورگر`;
  const body=document.getElementById("rows");body.innerHTML="";
  filtered.forEach((s,i)=>{
-  const g1=s.games?.game1,g2=s.games?.game2;
+  const g1=s.games?.game1,g2=s.games?.game2,g3=Object.entries(s.games||{}).filter(([k])=>k.startsWith("game3")).map(([,v])=>v).reduce((a,v)=>({score:(a.score||0)+(v.score||0),right:(a.right||0)+(v.right||0),wrong:(a.wrong||0)+(v.wrong||0),percent:Math.max(a.percent||0,v.percent||0)}),{});
   const tr=document.createElement("tr");
-  tr.innerHTML=`<td>${fa(i+1)}</td><td>${s.name}</td><td><span class="badge">${s.type||"کلاس"}</span></td><td>${fmt(g1)}</td><td>${fmt(g2)}</td><td>${date(s.lastPlayedAt)}</td><td><button data-key="${encodeURIComponent(s.key)}">نمایش</button></td>`;
+  tr.innerHTML=`<td>${fa(i+1)}</td><td>${s.name}</td><td><span class="badge">${s.type||"کلاس"}</span></td><td>${fmt(g1)}</td><td>${fmt(g2)}</td><td>${g3.right||g3.wrong?fmt(g3):"—"}</td><td>${date(s.lastPlayedAt)}</td><td><button data-key="${encodeURIComponent(s.key)}">نمایش</button></td>`;
   body.appendChild(tr);
-  const detail=document.createElement("tr");detail.innerHTML=`<td colspan="7"><div class="detail" id="d-${i}"><b>جزئیات ${s.name}</b><br>شکارچی حروف: ${g1?`${fa(g1.right)} درست، ${fa(g1.wrong)} نادرست از ${fa(g1.total)} مرحله`:"هنوز انجام نشده"}<br>معمار واژه‌ها: ${g2?`${fa(g2.right)} درست، ${fa(g2.wrong)} نادرست از ${fa(g2.total)} مرحله، ${fa(g2.candy||0)} قندونه باقی‌مانده`:"هنوز انجام نشده"}</div></td>`;
+  const detail=document.createElement("tr");detail.innerHTML=`<td colspan="8"><div class="detail" id="d-${i}"><b>جزئیات ${s.name}</b><br>شکارچی حروف: ${g1?`${fa(g1.right)} درست، ${fa(g1.wrong)} نادرست از ${fa(g1.total)} مرحله`:"هنوز انجام نشده"}<br>معمار واژه‌ها: ${g2?`${fa(g2.right)} درست، ${fa(g2.wrong)} نادرست از ${fa(g2.total)} مرحله، ${fa(g2.candy||0)} قندونه باقی‌مانده`:"هنوز انجام نشده"}<br>کارگاه واژه‌گنج: ${g3.right||g3.wrong?`${fa(g3.right)} درست، ${fa(g3.wrong)} نادرست، ${fa(g3.score)} گردو`:"هنوز انجام نشده"}</div></td>`;
   body.appendChild(detail);
   tr.querySelector("button").addEventListener("click",()=>detail.querySelector(".detail").classList.toggle("open"));
  });
@@ -54,4 +58,5 @@ document.getElementById("refresh").onclick=render;document.getElementById("searc
 document.getElementById("export").onclick=()=>{const blob=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="arash-class-progress.json";a.click();URL.revokeObjectURL(a.href);};
 document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.students||!d.misc)throw Error();localStorage.setItem(KEY,JSON.stringify(d));render();alert("اطلاعات بازیابی شد.");}catch(err){alert("فایل پشتیبان معتبر نیست.");}};
 render();
+(function(){const layer=document.createElement('div');layer.className='snow-layer';layer.setAttribute('aria-hidden','true');for(let i=0;i<18;i++){const f=document.createElement('span');f.className='snowflake';f.textContent='❄';f.style.left=(i*5.6)+'%';f.style.fontSize=(8+(i%4)*3)+'px';f.style.animationDuration=(12+(i%7)*2)+'s';f.style.animationDelay=(-((i*1.7)%18))+'s';layer.appendChild(f)}document.body.appendChild(layer)})();
 </script></body></html>

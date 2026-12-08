@@ -308,7 +308,13 @@ body{background-color:#fff5fa;background-size:cover;background-position:center;b
 .student-notice-text{font-size:clamp(1.35rem,5vw,1.8rem);font-weight:900;line-height:1.9;color:#633b83}
 .student-notice-button{margin-top:20px;min-width:145px;font-size:1.05rem}
 @keyframes noticePop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-\n</style>
+
+
+/* Lightweight decorative snowfall; pointer-events never block controls. */
+.snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50;contain:strict}.snowflake{position:absolute;top:-12px;color:#fff;opacity:.75;text-shadow:0 0 4px #a5c8ee;animation:snowfall linear infinite;will-change:transform}@keyframes snowfall{to{transform:translate3d(18px,110vh,0) rotate(220deg)}}
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.g3-answer-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px auto;padding:10px;border-radius:16px;background:#f8f2ff}.g3-answer-row strong{min-width:120px}.g3-slots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;direction:rtl}.g3-slot{width:32px;height:42px;border-bottom:3px solid #9b75c8;background:#fff;border-radius:7px;display:grid;place-items:center;font-weight:900;font-size:1.2rem}.g3-letter-board{width:min(82vw,330px);height:min(82vw,330px);margin:12px auto 18px}.g3-letter-board .letter-tile{font-family:"Noto Naskh Arabic","Vazirmatn",Tahoma,sans-serif}.g3-letter-board .letter-tile:disabled{opacity:.32;filter:grayscale(.55)}.g3-letter-board .letter-tile.selected{opacity:1;filter:none}.g3-tray-hint{margin:8px auto;color:#71518e;font-weight:800}.g3-good{background:#e1f9eb!important;border-color:#47b77d!important}.g3-bad{background:#fff0f1!important;border-color:#e88998!important}
+</style>
 </head>
 <body>
 <main class="wrap">
@@ -331,8 +337,9 @@ body{background-color:#fff5fa;background-size:cover;background-position:center;b
   <div class="portal-grid">
     <button class="game-card" id="openGame1"><span class="game-icon">🔎</span><strong>شکارچی حروف</strong><small>حرف گمشده را پیدا کن و واژه را کامل کن</small></button>
     <button class="game-card" id="openGame2"><span class="game-icon">🧩</span><strong>معمار واژه‌ها</strong><small>حروف را به هم وصل کن و معنی درست را بساز</small></button>
+    <button class="game-card" id="openGame3"><span class="game-icon">🪄</span><strong>کارگاه واژه‌گنج</strong><small>راز پیوند واژه‌ها؛ هم‌خانواده‌ها و واژه‌های مخالف</small></button>
   </div>
-  <p class="portal-foot">بازی دوم با زمان یک دقیقه‌ای و جایزه قندونه همراه است.</p>
+  <p class="portal-foot">بازی دوم با زمان ۴۰ ثانیه‌ای و جایزه قندونه همراه است.</p>
 </section>
 <div id="gameOneView" class="hidden">
 <button class="small nav-back" id="backPortal1">بازگشت به بازی‌ها</button>
@@ -340,7 +347,7 @@ body{background-color:#fff5fa;background-size:cover;background-position:center;b
   <div class="ribbon"><h1>آزمون لغات درس ششم <span>آرش کمان‌گیر</span></h1></div>
   <p class="teacher-credit">طراح و آموزگار پایه چهارم: خانم رسولی</p>
   <p class="subtitle">آماده‌ای قهرمان؟ در هر مرحله یک حرف از کلمه پنهان شده است. حرف درست را از بین دو گزینه پیدا کن و امتیاز بگیر!</p>
-  <p class="subtitle">برای هر سؤال ۳۵ ثانیه فرصت داری. از ثانیهٔ دهم صدای تیک‌تاک شروع می‌شود و در سه ثانیهٔ آخر هشدار قرمز می‌بینی.</p>
+  <p class="subtitle">برای هر سؤال ۴۰ ثانیه فرصت داری. از ثانیهٔ دهم صدای تیک‌تاک شروع می‌شود و در سه ثانیهٔ آخر هشدار قرمز می‌بینی.</p>
   <button class="primary" id="startBtn">شروع آزمون ✨</button>
   <p class="note">پیشنهاد: صدای گوشی روشن باشد تا صداهای بازی را بشنوی.</p>
 </section>
@@ -348,7 +355,7 @@ body{background-color:#fff5fa;background-size:cover;background-position:center;b
   <div class="topline">
     <span class="pill" id="stage">مرحله ۱ از ۴۵</span>
     <span class="pill">🌰 گردو: <b id="score">۰</b></span>
-    <span class="pill timer" id="timer">۰۰:۳۵</span>
+    <span class="pill timer" id="timer">۰۰:۴۰</span>
   </div>
   <div class="progress" role="progressbar" aria-label="پیشرفت آزمون" aria-valuemin="0" aria-valuemax="100"><div class="bar" id="bar"></div><span class="progress-label" id="progressText">۰٪</span></div>
   <div class="instruction">جای خالی را با حرف درست کامل کن:</div>
@@ -372,14 +379,14 @@ body{background-color:#fff5fa;background-size:cover;background-position:center;b
 <section class="panel hidden game2-panel" id="game2Intro">
   <button class="small nav-back" id="backPortal2">بازگشت به بازی‌ها</button>
   <div class="ribbon"><h1>معمار واژه‌ها <span>معنی درست را بساز!</span></h1></div>
-  <p class="subtitle">حروف را به ترتیب لمس کن یا روی آن‌ها بکش تا معنی واژه ساخته شود. هر مرحله یک دقیقه فرصت داری.</p>
+  <p class="subtitle">حروف را به ترتیب لمس کن یا روی آن‌ها بکش تا معنی واژه ساخته شود. برای هر مرحله ۴۰ ثانیه فرصت داری.</p>
   <button class="primary" id="startGame2">شروع بازی دوم</button>
 </section>
 <section class="panel hidden game2-panel" id="game2">
   <div class="topline">
     <span class="pill" id="g2Stage">مرحله ۱</span>
     <span class="pill">🌰 گردو: <b id="g2Score">۰</b></span>
-    <span class="pill timer" id="g2Timer">۰۱:۰۰</span>
+    <span class="pill timer" id="g2Timer">۰۰:۴۰</span>
   </div>
   <div class="progress" role="progressbar" aria-label="پیشرفت بازی معنی واژه‌ها" aria-valuemin="0" aria-valuemax="100"><div class="bar" id="g2Bar"></div><span class="progress-label" id="g2Progress">۰٪</span></div>
   <div class="instruction">معنی این واژه را پیدا کن:</div>
@@ -390,7 +397,7 @@ body{background-color:#fff5fa;background-size:cover;background-position:center;b
   <div class="topline" style="justify-content:center">
     <span class="jar" id="candyJar">🍬 قندونه: <b id="candyCount">۰</b> از ۵</span>
   </div>
-  <div class="actions"><button class="small" id="clearLetters">پاک کردن حروف</button><button class="small" id="g2SoundBtn">🔊 صدا روشن</button></div>
+  <div class="actions"><button class="small" id="clearLetters">پاک کردن حروف</button><button class="small" id="g2NextWord">کلمه بعدی ⏭</button><button class="small" id="g2SoundBtn">🔊 صدا روشن</button></div>
 </section>
 <section class="panel hidden" id="game2Finish">
   <div class="ribbon"><h1>آفرین! <span>معمار واژه‌ها تمام شد</span></h1></div>
@@ -400,7 +407,11 @@ body{background-color:#fff5fa;background-size:cover;background-position:center;b
   <button class="primary" id="againGame2">شروع دوباره</button>
   <button class="small nav-back" id="backPortal3">بازگشت به بازی‌ها</button>
 </section>
-</main>\n<div class="student-notice-backdrop hidden" id="studentNotice" role="alertdialog" aria-modal="true" aria-labelledby="studentNoticeText">
+</main>
+<section class="panel hidden" id="game3Menu"><button class="small nav-back" id="backGame3Menu">← بازگشت به بازی‌ها</button><div class="ribbon"><h1>کارگاه واژه‌گنج <span>راز پیوند واژه‌ها</span></h1></div><p class="subtitle">یکی از دو چالش را انتخاب کن.</p><div class="portal-grid"><button class="game-card" id="openFamily"><span class="game-icon">🌳</span><strong>خانواده واژه‌ها</strong><small>کلمات هم‌خانواده را بساز</small></button><button class="game-card" id="openOpposite"><span class="game-icon">⚔️</span><strong>دوئل واژه‌ها</strong><small>مخالف واژه را پیدا کن</small></button></div></section>
+<section class="panel hidden" id="game3"><div class="topline"><button class="small" id="backGame3">← بازگشت</button><span class="pill" id="g3Mode">خانواده واژه‌ها</span><span class="pill" id="g3Stage">مرحله ۱</span><span class="pill">🌰 <b id="g3Score">۰</b></span><span class="pill timer" id="g3Timer">۰۰:۴۰</span></div><div class="progress"><div class="bar" id="g3Bar"></div><span class="progress-label" id="g3Progress">۰٪</span></div><p class="instruction" id="g3Instruction">واژه اصلی:</p><div class="word" id="g3Prompt"></div><div id="g3Answers"></div><p class="subtitle g3-tray-hint">حروف را مثل بازی معمار، روی سینی به هم وصل کن یا روی هر حرف بزن.</p><div class="letter-board g3-letter-board" id="g3Tray" aria-label="سینی گرد حروف"><svg id="g3LetterSvg" aria-hidden="true"><polyline id="g3LetterPath" class="word-line" points=""/></svg></div><div class="actions"><button class="small" id="g3Undo">پاک کردن آخرین حرف</button><button class="small" id="g3Check">بررسی پاسخ</button><button class="small" id="g3Skip">عبور از مرحله</button><button class="small" id="g3Sound">🔊 صدا روشن</button></div><div class="feedback" id="g3Feedback" aria-live="polite"></div></section>
+<section class="panel hidden" id="game3Finish"><div class="ribbon"><h1>آفرین! <span>کارگاه واژه‌گنج تمام شد</span></h1></div><div class="result-score" id="g3FinalScore">۰</div><p class="subtitle" id="g3FinalStats"></p><button class="primary" id="g3Again">شروع دوباره</button><button class="small" id="g3Home">بازگشت به بازی‌ها</button></section>
+<div class="student-notice-backdrop hidden" id="studentNotice" role="alertdialog" aria-modal="true" aria-labelledby="studentNoticeText">
   <div class="student-notice-card">
     <div class="student-notice-icon">✏️</div>
     <div class="student-notice-text" id="studentNoticeText">لطفاً نام کاملت را وارد کن.</div>
@@ -501,6 +512,7 @@ function enterStudentSite(){
  writeStore(store);
  $("studentGate").classList.add("hidden");$("portal").classList.remove("hidden");
  $("studentWelcome").textContent=`سلام ${studentCallName} جان! یکی از بازی‌ها را انتخاب کن.`;
+ if(window.g3TryResume) window.g3TryResume();
 }
 if(!restoreStudentSession()) $("studentContinue").addEventListener("click",enterStudentSite);
 else $("studentContinue").addEventListener("click",enterStudentSite);
@@ -528,7 +540,7 @@ const questions = [
  ["تیغه","غ",["غ","ق"]]
 ];
 const fa = n => String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
-let order=[],index=0,score=0,right=0,wrong=0,time=35,timerId=null,locked=false,sound=true,audio=null;
+let order=[],index=0,score=0,right=0,wrong=0,time=40,timerId=null,locked=false,sound=true,audio=null;
 function beep(freq=650,duration=.08,type="sine",volume=.045){
  if(!sound)return;
  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();
@@ -544,7 +556,7 @@ function start(){
  showQuestion();
 }
 function showQuestion(){
- locked=false;time=35;
+ locked=false;time=40;
  const [word,letter,opts]=questions[order[index]];
  $("stage").textContent=`مرحله ${fa(index+1)} از ${fa(order.length)}`;
  $("score").textContent=fa(score);
@@ -629,7 +641,7 @@ const meaningQuestions = [
  {word:"خاور",answer:"مشرق"}
 ];
 const extraLetters=["ا","ب","ت","ج","چ","ح","خ","د","ر","ز","س","ش","ف","ق","ک","گ","ل","م","ن","و","ه","ی"];
-let g2Order=[],g2Index=0,g2Score=0,g2Right=0,g2Wrong=0,g2Time=60,g2TimerId=null,g2Locked=false,g2Sound=true,g2Selected=[],g2Tiles=[],g2CandyCount=0,g2CandyThisStage=false,g2Drawing=false,g2PointerId=null;
+let g2Order=[],g2Index=0,g2Score=0,g2Right=0,g2Wrong=0,g2Time=40,g2TimerId=null,g2Locked=false,g2Sound=true,g2Selected=[],g2Tiles=[],g2CandyCount=0,g2CandyThisStage=false,g2Drawing=false,g2PointerId=null;
 function g2Beep(freq=650,duration=.08,type="sine"){if(!g2Sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.stop(audio.currentTime+duration);}catch(e){}}
 function g2StopTimer(){if(g2TimerId){clearInterval(g2TimerId);g2TimerId=null;}}
 function shuffleArray(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -639,7 +651,7 @@ function startGame2(){
  $("portal").classList.add("hidden");$("gameOneView").classList.add("hidden");$("game2Intro").classList.add("hidden");$("game2Finish").classList.add("hidden");$("game2").classList.remove("hidden");g2ShowQuestion();
 }
 function g2ShowQuestion(){
- g2Locked=false;g2Selected=[];g2CandyThisStage=false;g2Drawing=false;g2Time=60;
+ g2Locked=false;g2Selected=[];g2CandyThisStage=false;g2Drawing=false;g2Time=40;
  const q=meaningQuestions[g2Order[g2Index]];
  $("g2Stage").textContent=`مرحله ${fa(g2Index+1)} از ${fa(g2Order.length)}`;$("g2Score").textContent=fa(g2Score);$("meaningPrompt").textContent=q.word;
  $("g2Feedback").textContent="حروف را با کشیدن انگشت به هم وصل کن.";$("g2Feedback").className="game2-feedback";
@@ -658,7 +670,7 @@ function g2ShowQuestion(){
  });
  g2DrawLine();g2UpdateTimer();g2TimerId=setInterval(g2Tick,1000);$("candyCount").textContent=fa(g2CandyCount);
 }
-function g2UpdateTimer(){$("g2Timer").textContent=g2Time>=60?"۰۱:۰۰":`۰۰:${fa(g2Time).padStart(2,"۰")}`;$("g2Timer").classList.toggle("urgent",g2Time<=3);}
+function g2UpdateTimer(){$("g2Timer").textContent=`۰۰:${fa(g2Time).padStart(2,"۰")}`;$("g2Timer").classList.toggle("urgent",g2Time<=3);}
 function g2Tick(){if(g2Locked)return;g2Time--;g2UpdateTimer();if(g2Time<=10)g2Beep(g2Time<=3?420:520,.055,"square");if(g2Time<=0){g2Locked=true;g2StopTimer();g2Wrong++;$("g2Feedback").textContent=`زمان تمام شد! معنی درست: ${meaningQuestions[g2Order[g2Index]].answer}`;$("g2Feedback").className="game2-feedback bad";$("game2").classList.add("flash-bad");g2SetLine("bad");g2Beep(190,.2,"sawtooth");setTimeout(g2Next,2200);}}
 function g2Coords(e){const r=$("letterBoard").getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 function g2Hit(x,y){const r=$("letterBoard").getBoundingClientRect();for(let i=0;i<g2Tiles.length;i++){const a=(i/g2Tiles.length)*Math.PI*2-Math.PI/2,rad=r.width*.355,c=r.width/2;const dx=x-(c+rad*Math.cos(a)),dy=y-(c+rad*Math.sin(a));if(dx*dx+dy*dy<=(34*34))return i;}return -1;}
@@ -701,6 +713,7 @@ $("openGame2").addEventListener("click",()=>{$("portal").classList.add("hidden")
 ["backPortal1","backPortal2","backPortal3"].forEach(id=>$(id).addEventListener("click",returnPortal));
 $("startGame2").addEventListener("click",startGame2);$("againGame2").addEventListener("click",startGame2);
 $("clearLetters").addEventListener("click",()=>{if(!g2Locked)g2ClearSelection();});
+$("g2NextWord").addEventListener("click",()=>{if(g2Locked)return;g2Locked=true;g2StopTimer();g2Wrong++;const q=meaningQuestions[g2Order[g2Index]];$("g2Feedback").textContent=`از این مرحله گذشتی. پاسخ صحیح: ${q.answer}`;$("g2Feedback").className="game2-feedback bad";$("answerSlots").textContent=q.answer;g2Beep(300,.12,"triangle");setTimeout(g2Next,1500);});
 $("g2SoundBtn").addEventListener("click",()=>{g2Sound=!g2Sound;$("g2SoundBtn").textContent=g2Sound?"🔊 صدا روشن":"🔇 صدا خاموش";if(g2Sound)g2Beep();});
 
 </script>
@@ -713,6 +726,35 @@ button,.game-card,.primary,.small,.student-notice-button{
 button:not(:disabled):active{filter:brightness(1.05);transform:translateY(2px) scale(.99)}
 </style>
 <script>
+
+/* Game 3: family words and opposites. Normalize Arabic/Persian forms and ignore ZWNJ for comparisons. */
+const g3Family=[{word:"محکم",answers:["استحکام","تحکیم"]},{word:"دانش",answers:["دانشمند","دانش‌آموز"]},{word:"آموزش",answers:["آموزگار","آموختن"]},{word:"علم",answers:["عالم","معلوم"]},{word:"حفظ",answers:["حافظ","محفوظ"]},{word:"نظر",answers:["ناظر","منظور"]},{word:"حکم",answers:["حاکم","احکام"]},{word:"صبر",answers:["صبور","صابر"]}];
+const g3Opp=[{word:"محکم",answer:"سست"},{word:"روشن",answer:"تاریک"},{word:"بلند",answer:"کوتاه"},{word:"آغاز",answer:"پایان"},{word:"پیروزی",answer:"شکست"},{word:"آرام",answer:"ناآرام"},{word:"دور",answer:"نزدیک"},{word:"شاد",answer:"غمگین"},{word:"توانا",answer:"ناتوان"},{word:"زیبا",answer:"زشت"}];
+const g3Norm=s=>String(s||'').normalize('NFC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ً-ٟـ]/g,'').replace(/[‌‍﻿\s]/g,'');
+let g3Mode='family',g3Data=[],g3Index=0,g3Score=0,g3Right=0,g3Wrong=0,g3Time=40,g3Timer=null,g3Locked=false,g3SoundOn=true,g3Answers=[],g3ActiveAnswer=0,g3Pool=[],g3Used=[],g3Drawing=false,g3LastHit=-1;
+function g3Beep(ok=true){if(!g3SoundOn)return;try{const C=window.AudioContext||window.webkitAudioContext;const c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=ok?820:240;g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.stop(c.currentTime+.12);o.onended=()=>c.close()}catch(e){}}
+function g3Stop(){if(g3Timer){clearInterval(g3Timer);g3Timer=null}}
+function g3Start(mode){g3Stop();g3Mode=mode;g3Data=(mode==='family'?g3Family:g3Opp).slice().sort(()=>Math.random()-.5);g3Index=0;g3Score=0;g3Right=0;g3Wrong=0;$('game3Menu').classList.add('hidden');$('game3Finish').classList.add('hidden');$('game3').classList.remove('hidden');g3Show()}
+function g3Show(){g3Locked=false;g3Time=40;g3Answers=[];g3ActiveAnswer=0;const q=g3Data[g3Index];const targets=g3Mode==='family'?q.answers:[q.answer];$('g3Mode').textContent=g3Mode==='family'?'خانواده واژه‌ها':'دوئل واژه‌ها';$('g3Stage').textContent=`مرحله ${fa(g3Index+1)} از ${fa(g3Data.length)}`;$('g3Score').textContent=fa(g3Score);$('g3Prompt').textContent=q.word;$('g3Instruction').textContent=g3Mode==='family'?'هم‌خانواده‌های واژه را در کادرهای جداگانه بساز:':'مخالف این واژه را با انتخاب حروف بساز:';$('g3Feedback').textContent='حروف را انتخاب کن و سپس پاسخ را بررسی کن.';$('g3Feedback').className='feedback';$('g3Answers').innerHTML='';targets.forEach((t,i)=>{const row=document.createElement('div');row.className='g3-answer-row';const label=document.createElement('strong');label.textContent=g3Mode==='family'?`هم‌خانواده ${['اول','دوم','سوم'][i]||fa(i+1)}`:'پاسخ مخالف';const slots=document.createElement('div');slots.className='g3-slots';slots.id='g3Slots'+i;Array.from(g3Norm(t)).forEach((ch,j)=>{const s=document.createElement('span');s.className='g3-slot';s.dataset.pos=j;s.textContent='';slots.appendChild(s)});row.append(label,slots);$('g3Answers').appendChild(row)});
+ const all=targets.map(g3Norm).join('');const chars=Array.from(all);const need=chars.length;let extras=Array.from('ابپتجچحخدذرزژسشصضطظعغفقکگلمنوهیآ');extras=extras.filter(c=>!chars.includes(c)).sort(()=>Math.random()-.5);let extraCount=g3Mode==='opposite'?(Array.from(g3Norm(targets[0])).length<=3?5-need:need<=5?1:2):Math.max(3,Math.min(7,need));g3Pool=chars.concat(extras.slice(0,Math.max(0,extraCount)));g3Pool.sort(()=>Math.random()-.5);g3Used=g3Pool.map(()=>false);g3RenderTray();const pct=Math.round(g3Index/g3Data.length*100);$('g3Bar').style.width=pct+'%';$('g3Progress').textContent=fa(pct)+'٪';g3UpdateTime();g3Timer=setInterval(()=>{if(g3Locked)return;g3Time--;g3UpdateTime();g3SaveResume();if(g3Time<=0)g3Resolve(false,true)},1000);g3SaveResume()}
+function g3UpdateTime(){$('g3Timer').textContent=`۰۰:${fa(g3Time).padStart(2,'۰')}`;$('g3Timer').classList.toggle('urgent',g3Time<=5)}
+function g3Choose(i){if(g3Locked||i<0||i>=g3Pool.length||g3Used[i])return;const q=g3Data[g3Index],targets=g3Mode==='family'?q.answers:[q.answer];let targetIdx=g3ActiveAnswer;while(targetIdx<targets.length&&(g3Answers[targetIdx]||[]).length>=Array.from(g3Norm(targets[targetIdx])).length)targetIdx++;if(targetIdx>=targets.length){targetIdx=targets.findIndex((t,j)=>(g3Answers[j]||[]).length<Array.from(g3Norm(t)).length);if(targetIdx<0)return}if(targetIdx!==g3ActiveAnswer){g3ActiveAnswer=targetIdx;$('g3LetterPath').setAttribute('points','')}g3Answers[targetIdx]=g3Answers[targetIdx]||[];g3Answers[targetIdx].push({ch:g3Pool[i],i});g3Used[i]=true;g3RenderTray();g3RenderSlots();g3SaveResume();g3Beep(true)}
+function g3RenderTray(){const board=$('g3Tray');board.querySelectorAll('.letter-tile').forEach(x=>x.remove());const svg=$('g3LetterSvg');svg.setAttribute('viewBox','0 0 330 330');svg.setAttribute('preserveAspectRatio','none');const n=g3Pool.length;g3Pool.forEach((ch,i)=>{const angle=(i/n)*Math.PI*2-Math.PI/2,rad=105,c=165,x=c+rad*Math.cos(angle),y=c+rad*Math.sin(angle);const b=document.createElement('button');b.type='button';b.className='letter-tile';b.textContent=ch;b.dataset.index=String(i);b.setAttribute('aria-label','حرف '+ch);b.style.left=(x/330*100)+'%';b.style.top=(y/330*100)+'%';if(g3Used[i])b.classList.add('selected');b.disabled=!!g3Used[i]||g3Locked;b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g3Choose(i)}});board.appendChild(b)});g3DrawTrayPath()}
+function g3TrayHit(e){const r=$('g3Tray').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*330,y=(e.clientY-r.top)/r.height*330,n=g3Pool.length;for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2,tx=165+105*Math.cos(a),ty=165+105*Math.sin(a);if((x-tx)**2+(y-ty)**2<42**2)return i}return -1}
+function g3DrawTrayPath(){const q=g3Data[g3Index];if(!q)return;const targets=g3Mode==='family'?q.answers:[q.answer],arr=g3Answers[g3ActiveAnswer]||[],n=g3Pool.length,pts=arr.map(x=>{const a=x.i/n*Math.PI*2-Math.PI/2;return `${165+105*Math.cos(a)},${165+105*Math.sin(a)}`});$('g3LetterPath').setAttribute('points',pts.join(' '))}
+const g3Tray=$('g3Tray');g3Tray.addEventListener('pointerdown',e=>{if(g3Locked)return;const i=g3TrayHit(e);if(i<0)return;e.preventDefault();g3Drawing=true;g3LastHit=i;g3Tray.setPointerCapture(e.pointerId);g3Choose(i)});g3Tray.addEventListener('pointermove',e=>{if(!g3Drawing||g3Locked)return;const i=g3TrayHit(e);if(i>=0&&i!==g3LastHit){g3LastHit=i;g3Choose(i)}});function g3EndDraw(){g3Drawing=false;g3LastHit=-1}g3Tray.addEventListener('pointerup',g3EndDraw);g3Tray.addEventListener('pointercancel',g3EndDraw);
+function g3RenderSlots(){const q=g3Data[g3Index],targets=g3Mode==='family'?q.answers:[q.answer];targets.forEach((t,i)=>{const slots=$('g3Slots'+i);Array.from(slots.children).forEach((el,j)=>el.textContent=g3Answers[i]?.[j]?.ch||'')})}
+function g3Undo(){for(let j=(g3Mode==='family'?g3Data[g3Index].answers.length:1)-1;j>=0;j--){if(g3Answers[j]?.length){const x=g3Answers[j].pop();g3Used[x.i]=false;g3ActiveAnswer=j;g3RenderTray();g3RenderSlots();g3SaveResume();return}}}
+function g3Resolve(correct,timeout=false,skip=false){if(g3Locked)return;const q=g3Data[g3Index],targets=g3Mode==='family'?q.answers:[q.answer];g3Locked=true;g3Stop();let results=targets.map((t,i)=>g3Norm((g3Answers[i]||[]).map(x=>x.ch).join(''))===g3Norm(t));if(!correct&&!timeout&&!skip){}const count=results.filter(Boolean).length;if(count===targets.length&&!skip&&!timeout){g3Right++;g3Score+=5;$('g3Feedback').textContent=`آفرین ${studentCallName} جان! همه پاسخ‌ها درست‌اند 🌟`;$('g3Feedback').className='feedback good';$('game3').classList.add('g3-good');g3Beep(true)}else if(count>0&&!skip&&!timeout){g3Right+=count;g3Wrong+=targets.length-count;g3Score+=count*5;$('g3Feedback').textContent=`آفرین ${studentCallName} جان! ${fa(count)} پاسخ درست بود؛ پاسخ درست در کادرهای سبز مشخص است.`;$('g3Feedback').className='feedback good';g3Beep(true)}else{if(!skip)g3Wrong+=targets.length;$('g3Feedback').textContent=timeout?'زمان تمام شد. پاسخ درست را ببین و یاد بگیر.':skip?'از این مرحله گذشتی؛ پاسخ‌ها را مرور کن.':'پاسخ درست را در کادرها ببین.';$('g3Feedback').className='feedback bad';g3Beep(false)}
+ targets.forEach((t,i)=>{const slots=$('g3Slots'+i);slots.innerHTML='';Array.from(g3Norm(t)).forEach((ch,j)=>{const s=document.createElement('span');s.className='g3-slot '+(results[i]?'g3-good':'g3-bad');s.textContent=ch;slots.appendChild(s)})});$('g3Score').textContent=fa(g3Score);$('g3Tray').querySelectorAll('button').forEach(b=>b.disabled=true);g3SaveResume();setTimeout(g3Next,(count===0||skip||timeout)?6000:1800)}
+function g3Next(){ $('game3').classList.remove('g3-good');g3Index++;if(g3Index>=g3Data.length){g3Finish();return}g3Show() }
+function g3SaveResume(){try{localStorage.setItem('arashResumeV1',JSON.stringify({student:activeStudentKey,name:studentCallName,game:'game3-'+g3Mode,data:g3Data,stage:g3Index,score:g3Score,right:g3Right,wrong:g3Wrong,candy:0,time:g3Time,mode:g3Mode,answers:g3Answers,pool:g3Pool,updatedAt:Date.now()}))}catch(e){}}
+function g3Finish(){g3Stop();$('game3').classList.add('hidden');$('game3Finish').classList.remove('hidden');$('g3FinalScore').textContent=fa(g3Score);$('g3FinalStats').textContent=`${fa(g3Right)} پاسخ درست · ${fa(g3Wrong)} پاسخ نادرست · پیشرفت ۱۰۰٪`;$('g3Bar').style.width='100%';$('g3Progress').textContent='۱۰۰٪';saveGameResult('game3-'+g3Mode,{score:g3Score,right:g3Right,wrong:g3Wrong,total:g3Data.length,percent:100,candy:0});try{const r=JSON.parse(localStorage.getItem('arashResumeV1')||'null');if(r?.student===activeStudentKey&&r.game==='game3-'+g3Mode)localStorage.removeItem('arashResumeV1')}catch(e){}}
+window.g3TryResume=function(){try{const r=JSON.parse(localStorage.getItem('arashResumeV1')||'null');if(!r||!r.game||!r.game.startsWith('game3-')||r.student!==activeStudentKey||!Array.isArray(r.data)||r.stage>=r.data.length)return;if(!confirm('یک بازی کارگاه واژه‌گنج نیمه‌تمام داری. از مرحله '+fa(r.stage+1)+' ادامه می‌دهی؟'))return;g3Stop();g3Mode=r.mode||'family';g3Data=r.data;g3Index=r.stage||0;g3Score=r.score||0;g3Right=r.right||0;g3Wrong=r.wrong||0;$('game3Menu').classList.add('hidden');$('portal').classList.add('hidden');$('game3Finish').classList.add('hidden');$('game3').classList.remove('hidden');g3Show();g3Time=Math.max(1,Math.min(40,Number(r.time)||40));g3UpdateTime()}catch(e){}};setTimeout(()=>{if(typeof window.g3TryResume==='function')window.g3TryResume()},500);
+$('openGame3').addEventListener('click',()=>{$('portal').classList.add('hidden');$('game3Menu').classList.remove('hidden')});$('backGame3Menu').addEventListener('click',()=>{$('game3Menu').classList.add('hidden');$('portal').classList.remove('hidden')});$('openFamily').addEventListener('click',()=>g3Start('family'));$('openOpposite').addEventListener('click',()=>g3Start('opposite'));$('backGame3').addEventListener('click',()=>{g3Stop();$('game3').classList.add('hidden');$('game3Menu').classList.remove('hidden');g3SaveResume()});$('g3Undo').addEventListener('click',g3Undo);$('g3Check').addEventListener('click',()=>g3Resolve(false));$('g3Skip').addEventListener('click',()=>g3Resolve(false,false,true));$('g3Again').addEventListener('click',()=>g3Start(g3Mode));$('g3Home').addEventListener('click',()=>{$('game3Finish').classList.add('hidden');$('portal').classList.remove('hidden')});$('g3Sound').addEventListener('click',()=>{g3SoundOn=!g3SoundOn;$('g3Sound').textContent=g3SoundOn?'🔊 صدا روشن':'🔇 صدا خاموش';g3Beep(true)});
+// Snow is intentionally CSS-only after creating a small fixed set of flakes.
+(function(){const layer=document.createElement('div');layer.className='snow-layer';layer.setAttribute('aria-hidden','true');for(let i=0;i<18;i++){const f=document.createElement('span');f.className='snowflake';f.textContent='❄';f.style.left=(i*5.6)+'%';f.style.fontSize=(8+(i%4)*3)+'px';f.style.animationDuration=(12+(i%7)*2)+'s';f.style.animationDelay=(-((i*1.7)%18))+'s';layer.appendChild(f)}document.body.appendChild(layer)})();
+
 /* Small generated click sounds; no external audio files required. */
 (function(){
  let ctx;
