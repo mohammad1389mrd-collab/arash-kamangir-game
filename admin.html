@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل مدیریت آموزگار | آرش کمان‌گیر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;font-family:Tahoma,Arial,sans-serif;color:#49345f;background:linear-gradient(135deg,#fff1f7,#eaf7ff,#f4edff);min-height:100vh}
+.wrap{max-width:1100px;margin:auto}.head,.card{background:rgba(255,255,255,.83);backdrop-filter:blur(12px);border:1px solid #fff;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 12px 30px #70558b18}
+h1{margin:0 0 8px;color:#68418a}.muted{color:#7d6b8c;font-size:.9rem;line-height:1.8}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button,input{font:inherit;border-radius:12px;padding:10px 14px;border:1px solid #d9c6e8}
+button{cursor:pointer;background:linear-gradient(135deg,#eadcff,#d8efff);color:#55366f;font-weight:bold}
+input{background:#fff;min-width:220px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:12px 10px;border-bottom:1px solid #eee3f4;text-align:right;vertical-align:middle}th{background:#f4eaff;color:#69468a;position:sticky;top:0}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#e8f7ee;color:#26714a;font-size:.82rem}.empty{color:#8b7b98;padding:20px;text-align:center}
+.detail{display:none;margin-top:12px;background:#f8f3ff;border-radius:14px;padding:12px;line-height:2}.detail.open{display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.danger{background:#ffe5e8;color:#9c3448}.back{display:inline-block;margin-bottom:12px;text-decoration:none;color:#68418a;font-weight:bold}
+@media(max-width:600px){body{padding:10px}.head,.card{padding:15px}}
+</style></head>
+<body><main class="wrap">
+<a class="back" href="index.html">← بازگشت به بازی</a>
+<header class="head"><h1>پنل مدیریت آموزگار</h1><div class="muted">گزارش پیشرفت دانش‌آموزان در بازی‌های درس ششم آرش کمان‌گیر</div>
+<div class="toolbar"><input id="search" placeholder="جست‌وجوی نام دانش‌آموز"><button id="refresh">به‌روزرسانی</button><button id="export">دریافت نسخه پشتیبان اطلاعات</button><label><button type="button" onclick="document.getElementById('importFile').click()">بازیابی اطلاعات</button><input id="importFile" type="file" accept="application/json" hidden></label></div>
+</header>
+<section class="card"><div id="summary" class="muted"></div></section>
+<section class="card"><div class="table-wrap"><table><thead><tr><th>ردیف</th><th>نام دانش‌آموز</th><th>نوع</th><th>شکارچی حروف</th><th>معمار واژه‌ها</th><th>آخرین فعالیت</th><th>جزئیات</th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" class="empty" hidden>هنوز نتیجه‌ای ثبت نشده است.</div></section>
+</main>
+<script>
+const KEY="arashClassroomProgress_v1";
+const roster=[
+["فاطمه","ابراهیمی"],["پریا","اسکندری"],["سما","اسماعیل زاده"],["زینب","اشرفی"],["هستی","اقبالی"],["کوثر","بند علی"],["حدیث","بهمنی"],["اسرا","پاشاوند"],["فاطمه","توفیق فام"],["هستی","حسن کنکانی"],["زینب","رزمی"],["سارای","ستاری"],["زینب","سلطانی"],["فاطمه","سلیماتیلن"],["ساناز","شایان"],["مهلا","صمد زاده"],["کوثر","عبدلی"],["آیناز","عزتی"],["فرشته","فتحی"],["ماعده","فرزانگان"],["ثمین","قلیزاده"],["بیتا","کیومرزی"],["آیلار","محمدیان"],["آیناز","محمدیان"],["رضوان","مشتاقی"],["محیا","مشمول"],["باران","میرزایی"],["حنانه","نجفی"],["اسرا","وزیری"],["یسنا","یوسوفی"]];
+const fa=n=>String(n??0).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{"students":{},"misc":{}}')}catch(e){return {students:{},misc:{}}}}
+function fmt(x){if(!x)return "—";return `${fa(x.right)} درست / ${fa(x.wrong)} نادرست · ${fa(x.score)} گردو · ${fa(x.percent)}٪`;}
+function date(x){if(!x)return "—";try{return new Date(x).toLocaleString("fa-IR")}catch(e){return "—"}}
+function render(){
+ const data=load(),all=[...roster.map(([f,l],i)=>{const key="class:"+`${f} ${l}`.replace(/\s+/g," ").toLowerCase();return {key,name:f+" "+l,type:"کلاس",index:i+1,...(data.students[key]||{})}}),...Object.values(data.misc||{})];
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const filtered=all.filter(s=>s.name.toLowerCase().includes(q));
+ document.getElementById("summary").textContent=`تعداد دانش‌آموزان کلاس: ${fa(roster.length)} · افراد متفرقه ثبت‌شده: ${fa(Object.keys(data.misc||{}).length)} · نتایج ذخیره‌شده روی این مرورگر`;
+ const body=document.getElementById("rows");body.innerHTML="";
+ filtered.forEach((s,i)=>{
+  const g1=s.games?.game1,g2=s.games?.game2;
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td>${fa(i+1)}</td><td>${s.name}</td><td><span class="badge">${s.type||"کلاس"}</span></td><td>${fmt(g1)}</td><td>${fmt(g2)}</td><td>${date(s.lastPlayedAt)}</td><td><button data-key="${encodeURIComponent(s.key)}">نمایش</button></td>`;
+  body.appendChild(tr);
+  const detail=document.createElement("tr");detail.innerHTML=`<td colspan="7"><div class="detail" id="d-${i}"><b>جزئیات ${s.name}</b><br>شکارچی حروف: ${g1?`${fa(g1.right)} درست، ${fa(g1.wrong)} نادرست از ${fa(g1.total)} مرحله`:"هنوز انجام نشده"}<br>معمار واژه‌ها: ${g2?`${fa(g2.right)} درست، ${fa(g2.wrong)} نادرست از ${fa(g2.total)} مرحله، ${fa(g2.candy||0)} قندونه باقی‌مانده`:"هنوز انجام نشده"}</div></td>`;
+  body.appendChild(detail);
+  tr.querySelector("button").addEventListener("click",()=>detail.querySelector(".detail").classList.toggle("open"));
+ });
+ document.getElementById("empty").hidden=filtered.length>0;
+}
+document.getElementById("refresh").onclick=render;document.getElementById("search").oninput=render;
+document.getElementById("export").onclick=()=>{const blob=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="arash-class-progress.json";a.click();URL.revokeObjectURL(a.href);};
+document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.students||!d.misc)throw Error();localStorage.setItem(KEY,JSON.stringify(d));render();alert("اطلاعات بازیابی شد.");}catch(err){alert("فایل پشتیبان معتبر نیست.");}};
+render();
+</script></body></html>
